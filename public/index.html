@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>돼지네 언제바꿨지?</title>
+<style>
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FFFFFF;
+    --surface-sub: #FAF8F3;
+    --line: #E4DEC9;
+    --ink: #18221D;
+    --muted: #526059;
+    --primary: #0F766E;
+    --primary-dark: #115E59;
+    --primary-soft: #E6F6F4;
+    --amber: #B45309;
+    --amber-bar: #D97706;
+    --amber-soft: #FEF3C7;
+    --red: #B91C1C;
+    --red-bar: #DC2626;
+    --red-soft: #FEE2E2;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .wrap {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 12px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* Top Bar + Full-Width Pig Banner (matching 돼지네 옆칸비교) */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 10px;
+    min-width: 0;
+  }
+  .hero-title {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+  .hero-title h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .hero-title p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .banner {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #F6F1E3;
+    margin-bottom: 12px;
+  }
+  .banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    object-position: 50% 38%;
+  }
+  @media (min-width: 600px) {
+    .banner img {
+      max-height: 260px;
+      object-position: 50% 32%;
+    }
+  }
+  .add-btn {
+    flex-shrink: 0;
+    border: none;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 14px;
+    min-height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform .16s ease, background .18s ease;
+  }
+  .add-btn:hover { background: var(--primary-dark); }
+  .add-btn:active { transform: scale(0.96); }
+
+  /* Primary 4-Tab Bar */
+  .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    background: #EAE4D7;
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .main-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-height: 46px;
+    padding: 0 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .main-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(24, 34, 29, 0.08);
+  }
+  .tab-dot {
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* KPI Strip (tappable filters, 8px gap) */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 10px;
+    min-height: 68px;
+    text-align: center;
+    min-width: 0;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .kpi.active { border-color: var(--primary); background: var(--primary-soft); }
+  .kpi.warn.active { border-color: var(--amber-bar); background: var(--amber-soft); }
+  .kpi.over.active { border-color: var(--red-bar); background: var(--red-soft); }
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.amber { color: var(--amber); }
+  .kpi-val.mint { color: var(--primary); }
+  .kpi-lbl {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Sub Category Chips */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+
+  /* Card Grid */
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 600px) {
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color .18s ease;
+  }
+  .card.is-over { border-color: #F2B8B5; }
+  .card.is-soon { border-color: #F0CA82; }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-meta { min-width: 0; flex: 1 1 0%; cursor: pointer; }
+  .item-cat {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .item-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.25px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item-memo {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dday-badge {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dday-badge.over { background: var(--red-soft); color: var(--red); }
+  .dday-badge.soon { background: var(--amber-soft); color: var(--amber); }
+  .dday-badge.ok { background: var(--primary-soft); color: var(--primary); }
+
+  .prog-wrap {
+    width: 100%; height: 6px;
+    background: #EFEBE1; border-radius: 999px; overflow: hidden;
+  }
+  .prog-bar { height: 100%; border-radius: 999px; transition: width .25s ease; }
+  .prog-bar.over { background: var(--red-bar); }
+  .prog-bar.soon { background: var(--amber-bar); }
+  .prog-bar.ok { background: var(--primary); }
+
+  .card-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .done-btn {
+    flex: 1 1 0%;
+    min-width: 0;
+    border: none;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform .16s ease, background .18s ease;
+  }
+  .done-btn.urgent {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+  .done-btn:active { transform: scale(0.97); }
+  .edit-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--muted);
+    width: 48px;
+    min-height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .16s ease, background .18s ease;
+  }
+  .edit-btn:active { transform: scale(0.96); }
+
+  .empty {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Car Tip Banner */
+  .car-banner {
+    background: var(--blue-soft);
+    border: 1px solid #BFDBFE;
+    color: var(--blue);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .car-banner svg { flex-shrink: 0; margin-top: 2px; }
+
+  /* Log Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .panel h3 {
+    margin: 0 0 12px;
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  .bar-row { margin-bottom: 12px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-head {
+    display: flex; justify-content: space-between;
+    font-size: 13.5px; font-weight: 600; margin-bottom: 6px;
+  }
+  .bar-track { height: 8px; background: #EFEBE1; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+  .log-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 0; border-bottom: 1px solid #F1ECE2;
+    font-size: 14px;
+  }
+  .log-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .log-left { min-width: 0; }
+  .log-name { font-weight: 700; }
+  .log-cat { font-size: 12.5px; color: var(--muted); }
+  .log-date {
+    flex-shrink: 0; font-size: 13px; font-weight: 600;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Sheet Modal */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 22, 0.44);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 50;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  .sheet {
+    width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+    background: var(--surface); border-radius: 22px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+  }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .close-btn {
+    border: none; background: var(--surface-sub); color: var(--muted);
+    width: 40px; height: 40px; border-radius: 12px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .section-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 12px 0 8px; }
+  .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .preset-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink);
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 0 12px; min-height: 48px; border-radius: 12px; cursor: pointer; min-width: 0;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .preset-btn:active { background: var(--primary-soft); border-color: var(--primary); }
+  .preset-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .preset-days { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+  .field { margin-bottom: 12px; min-width: 0; }
+  .field label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; min-width: 0; min-height: 48px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface-sub); color: var(--ink);
+    font-family: inherit; font-size: 15px;
+  }
+  .cycle-row { display: flex; gap: 8px; align-items: center; }
+  .step-btn {
+    flex-shrink: 0; min-width: 52px; min-height: 48px;
+    border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink);
+    font-family: inherit; font-size: 13.5px; font-weight: 700; border-radius: 12px; cursor: pointer;
+  }
+  .quick-days { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .qday {
+    border: 1px solid var(--line); background: #FFFFFF; color: var(--muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 7px 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .save-btn {
+    flex: 1 1 0%; border: none; background: var(--primary); color: #FFFFFF;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    min-height: 50px; border-radius: 12px; cursor: pointer;
+  }
+  .del-btn {
+    border: 1px solid #FECACA; background: var(--red-soft); color: var(--red);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 0 16px; min-height: 50px; border-radius: 12px; cursor: pointer;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink); color: #FFFFFF; font-size: 13.5px; font-weight: 600;
+    padding: 12px 18px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    z-index: 80; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  @media (max-width: 390px) {
+    .hero-title h1 { font-size: 19px; }
+    .main-tab { font-size: 12.5px; }
+    .preset-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-title">
+      <h1>돼지네 언제바꿨지?</h1>
+      <p>원탭으로 교체 주기 · D-day 자동 관리</p>
+    </div>
+    <button class="add-btn" id="btn-open-add" aria-label="새 항목 추가">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>추가</span>
+    </button>
+  </header>
+
+  <div class="banner">
+    <img src="pig-home.png" alt="민트 스트라이프 파자마와 안경을 쓴 분홍 돼지가 햇살 드는 욕실에서 칫솔을 들고 있는 배너">
+  </div>
+
+  <nav class="main-tabs" id="main-tabs" aria-label="주요 메뉴">
+    <button class="main-tab active" data-tab="life">생활 <span class="tab-dot hidden" id="badge-life">0</span></button>
+    <button class="main-tab" data-tab="beauty">뷰티·건강 <span class="tab-dot hidden" id="badge-beauty">0</span></button>
+    <button class="main-tab" data-tab="car">차량 <span class="tab-dot hidden" id="badge-car">0</span></button>
+    <button class="main-tab" data-tab="log">기록</button>
+  </nav>
+
+  <div id="view-items">
+    <div class="car-banner hidden" id="car-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>날짜 기준으로 관리하고, 메모 칸에 주행거리(예: <strong>52,000km 교체</strong>)를 함께 적어 두면 편해요.</span>
+    </div>
+
+    <section class="kpi-row" aria-label="상태 요약">
+      <button type="button" class="kpi active" data-filter="all">
+        <span class="kpi-val" id="num-all">0</span>
+        <span class="kpi-lbl">전체</span>
+      </button>
+      <button type="button" class="kpi over" data-filter="over">
+        <span class="kpi-val red" id="num-over">0</span>
+        <span class="kpi-lbl">교체 지남</span>
+      </button>
+      <button type="button" class="kpi warn" data-filter="soon">
+        <span class="kpi-val amber" id="num-soon">0</span>
+        <span class="kpi-lbl">7일 내 임박</span>
+      </button>
+    </section>
+
+    <nav class="tabs" id="cat-tabs" aria-label="생활 분류">
+      <button class="tab active" data-cat="전체">전체</button>
+      <button class="tab" data-cat="욕실·위생">욕실·위생</button>
+      <button class="tab" data-cat="주방·침구">주방·침구</button>
+      <button class="tab" data-cat="가전·필터">가전·필터</button>
+    </nav>
+
+    <main class="list" id="item-list"></main>
+  </div>
+
+  <div id="view-log" class="hidden">
+    <section class="kpi-row">
+      <div class="kpi" style="cursor:default">
+        <span class="kpi-val mint" id="stat-total-cnt">0</span>
+        <span class="kpi-lbl">누적 교체</span>
+      </div>
+      <div class="kpi" style="cursor:default">
+        <span class="kpi-val" id="stat-month-cnt">0</span>
+        <span class="kpi-lbl">이번 달</span>
+      </div>
+      <div class="kpi" style="cursor:default">
+        <span class="kpi-val" id="stat-item-cnt">0</span>
+        <span class="kpi-lbl">관리 품목</span>
+      </div>
+    </section>
+
+    <div class="panel">
+      <h3>자주 교체한 항목 TOP 4</h3>
+      <div id="top-bars"></div>
+    </div>
+
+    <div class="panel">
+      <h3>최근 교체 기록</h3>
+      <div id="recent-logs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Sheet -->
+<div class="overlay hidden" id="sheet-overlay">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title">항목 추가</h2>
+      <button class="close-btn" id="btn-close-sheet" aria-label="닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="preset-section">
+      <div class="section-lbl" id="preset-lbl">권장 주기 바로 고르기 (원탭 추가)</div>
+      <div class="preset-grid" id="preset-grid"></div>
+      <div class="section-lbl" style="margin-top:16px">직접 입력해서 추가</div>
+    </div>
+
+    <div class="field">
+      <label for="f-name">항목 이름</label>
+      <input id="f-name" type="text" placeholder="예: 칫솔, 샤워기 필터, 엔진오일" maxlength="24">
+    </div>
+    <div class="field">
+      <label for="f-cat">분류</label>
+      <select id="f-cat">
+        <option value="욕실·위생">욕실·위생</option>
+        <option value="주방·침구">주방·침구</option>
+        <option value="가전·필터">가전·필터</option>
+        <option value="뷰티·건강">뷰티·건강</option>
+        <option value="차량 소모품">차량 소모품</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-cycle">교체 주기 (일)</label>
+      <div class="cycle-row">
+        <button class="step-btn" type="button" id="btn-cycle-minus">-10</button>
+        <input id="f-cycle" type="number" min="1" max="1095" value="90">
+        <button class="step-btn" type="button" id="btn-cycle-plus">+10</button>
+      </div>
+      <div class="quick-days">
+        <button class="qday" type="button" data-d="14">2주</button>
+        <button class="qday" type="button" data-d="30">1개월</button>
+        <button class="qday" type="button" data-d="60">2개월</button>
+        <button class="qday" type="button" data-d="90">3개월</button>
+        <button class="qday" type="button" data-d="180">6개월</button>
+        <button class="qday" type="button" data-d="365">1년</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-last">마지막 교체일</label>
+      <input id="f-last" type="date">
+    </div>
+    <div class="field">
+      <label for="f-memo">메모 (선택 · 주행거리, 규격 등)</label>
+      <input id="f-memo" type="text" placeholder="예: 52,000km 교체 / A형 필터" maxlength="40">
+    </div>
+
+    <div class="sheet-actions">
+      <button class="del-btn hidden" type="button" id="btn-delete">삭제</button>
+      <button class="save-btn" type="button" id="btn-save">저장하기</button>
+    </div>
+    <div class="hidden" id="del-confirm" style="margin-top:10px;padding:12px;border-radius:12px;background:#FEE2E2;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;color:#991B1B;">
+      <span>정말 삭제할까요?</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="btn-del-no" style="border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">취소</button>
+        <button type="button" id="btn-del-yes" style="border:none;background:#DC2626;color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const CHECK_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+  const EDIT_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+
+  const LIFE_PRESETS = [
+    { name: '칫솔', cat: '욕실·위생', cycle: 90 },
+    { name: '샤워기 필터', cat: '욕실·위생', cycle: 60 },
+    { name: '치실·혀클리너', cat: '욕실·위생', cycle: 60 },
+    { name: '욕실 발매트', cat: '욕실·위생', cycle: 30 },
+    { name: '주방 수세미', cat: '주방·침구', cycle: 30 },
+    { name: '행주·키친타올통', cat: '주방·침구', cycle: 14 },
+    { name: '베개·이불 커버', cat: '주방·침구', cycle: 14 },
+    { name: '고무장갑', cat: '주방·침구', cycle: 45 },
+    { name: '정수기 필터', cat: '가전·필터', cycle: 180 },
+    { name: '공기청정기 필터', cat: '가전·필터', cycle: 180 },
+    { name: '에어컨 필터 청소', cat: '가전·필터', cycle: 30 }
+  ];
+  const BEAUTY_PRESETS = [
+    { name: '한달 콘택트렌즈', cat: '뷰티·건강', cycle: 30 },
+    { name: '렌즈통·세척통', cat: '뷰티·건강', cycle: 30 },
+    { name: '면도날', cat: '뷰티·건강', cycle: 30 },
+    { name: '화장품 퍼프·스펀지', cat: '뷰티·건강', cycle: 30 },
+    { name: '마스카라', cat: '뷰티·건강', cycle: 90 },
+    { name: '선크림·개봉 화장품', cat: '뷰티·건강', cycle: 180, memo: '개봉일 기준 6개월' },
+    { name: '치과 스케일링', cat: '뷰티·건강', cycle: 365, memo: '연 1회 건강보험 적용' },
+    { name: '건강검진', cat: '뷰티·건강', cycle: 365 }
+  ];
+  const CAR_PRESETS = [
+    { name: '엔진오일', cat: '차량 소모품', cycle: 180, memo: '또는 10,000km마다' },
+    { name: '와이퍼 블레이드', cat: '차량 소모품', cycle: 180 },
+    { name: '에어컨(캐빈) 필터', cat: '차량 소모품', cycle: 180 },
+    { name: '타이어 위치교환', cat: '차량 소모품', cycle: 365, memo: '또는 10,000km마다' },
+    { name: '워셔액 보충', cat: '차량 소모품', cycle: 90 },
+    { name: '브레이크 오일', cat: '차량 소모품', cycle: 730, memo: '또는 40,000km마다' }
+  ];
+
+  const isCar = item => item.cat === '차량 소모품' || item.cat === '차량·기타';
+  const isBeauty = item => item.cat === '뷰티·건강';
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function offsetDateStr(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function parseLocalDate(str) {
+    const [y, m, d] = (str || todayStr()).split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+  function diffDaysFromToday(lastStr, cycleDays) {
+    const last = parseLocalDate(lastStr);
+    const next = new Date(last.getFullYear(), last.getMonth(), last.getDate() + cycleDays);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((next - today) / 86400000);
+  }
+  function formatNextDate(lastStr, cycleDays) {
+    const last = parseLocalDate(lastStr);
+    const next = new Date(last.getFullYear(), last.getMonth(), last.getDate() + cycleDays);
+    return `${next.getMonth() + 1}/${next.getDate()}`;
+  }
+
+  const KEY_IDS = 'lcd:ids';
+  const KEY_LOGS = 'lcd:logs';
+  const ITEM_PREFIX = 'lcd:item:';
+  function loadJSON(k) {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch { return null; }
+  }
+  function saveJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+  function removeKey(k) {
+    try { localStorage.removeItem(k); } catch {}
+  }
+
+  let items = [];
+  let logs = [];
+  function initData() {
+    const ids = loadJSON(KEY_IDS);
+    if (!ids) {
+      items = [
+        { id: 's1', name: '칫솔', cat: '욕실·위생', cycle: 90, last: offsetDateStr(92), memo: '부드러운 미세모', count: 2 },
+        { id: 's2', name: '샤워기 필터', cat: '욕실·위생', cycle: 60, last: offsetDateStr(55), memo: '', count: 3 },
+        { id: 's3', name: '주방 수세미', cat: '주방·침구', cycle: 30, last: offsetDateStr(26), memo: '', count: 4 },
+        { id: 's4', name: '베개·이불 커버', cat: '주방·침구', cycle: 14, last: offsetDateStr(6), memo: '', count: 5 },
+        { id: 's5', name: '공기청정기 필터', cat: '가전·필터', cycle: 180, last: offsetDateStr(100), memo: '거실 모델', count: 1 },
+        { id: 's8', name: '한달 콘택트렌즈', cat: '뷰티·건강', cycle: 30, last: offsetDateStr(25), memo: '', count: 3 },
+        { id: 's9', name: '치과 스케일링', cat: '뷰티·건강', cycle: 365, last: offsetDateStr(362), memo: '연 1회 건강보험 적용', count: 1 },
+        { id: 's6', name: '엔진오일', cat: '차량 소모품', cycle: 180, last: offsetDateStr(130), memo: '예: 52,000km 기준', count: 1 },
+        { id: 's7', name: '와이퍼 블레이드', cat: '차량 소모품', cycle: 180, last: offsetDateStr(176), memo: '운전석 650mm', count: 1 }
+      ];
+      logs = [
+        { name: '베개·이불 커버', cat: '주방·침구', date: offsetDateStr(6) },
+        { name: '한달 콘택트렌즈', cat: '뷰티·건강', date: offsetDateStr(25) },
+        { name: '주방 수세미', cat: '주방·침구', date: offsetDateStr(26) }
+      ];
+      return;
+    }
+    items = ids.map(id => loadJSON(ITEM_PREFIX + id)).filter(Boolean);
+    logs = loadJSON(KEY_LOGS) || [];
+  }
+  function persistStarterIfNeeded() {
+    if (!loadJSON(KEY_IDS)) {
+      saveJSON(KEY_IDS, items.map(i => i.id));
+      items.forEach(i => saveJSON(ITEM_PREFIX + i.id, i));
+      saveJSON(KEY_LOGS, logs);
+    }
+  }
+
+  let mainTab = 'life';
+  let activeCat = '전체';
+  let activeFilter = 'all';
+  let editingId = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tm);
+    showToast._tm = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(660, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(990, ac.currentTime + 0.08);
+      g.gain.setValueAtTime(0.06, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.17);
+    } catch {}
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function updateTabBadges() {
+    const lifeUrg = items.filter(i => !isCar(i) && !isBeauty(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
+    const beautyUrg = items.filter(i => isBeauty(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
+    const carUrg = items.filter(i => isCar(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
+    const bLife = document.getElementById('badge-life');
+    const bBeauty = document.getElementById('badge-beauty');
+    const bCar = document.getElementById('badge-car');
+    bLife.textContent = lifeUrg; bLife.classList.toggle('hidden', lifeUrg === 0);
+    bBeauty.textContent = beautyUrg; bBeauty.classList.toggle('hidden', beautyUrg === 0);
+    bCar.textContent = carUrg; bCar.classList.toggle('hidden', carUrg === 0);
+  }
+
+  function render() {
+    updateTabBadges();
+    document.querySelectorAll('.main-tab').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === mainTab);
+    });
+    const isLog = mainTab === 'log';
+    document.getElementById('view-items').classList.toggle('hidden', isLog);
+    document.getElementById('view-log').classList.toggle('hidden', !isLog);
+    if (isLog) { renderLog(); return; }
+
+    document.getElementById('car-banner').classList.toggle('hidden', mainTab !== 'car');
+    document.getElementById('cat-tabs').classList.toggle('hidden', mainTab !== 'life');
+
+    const scoped = items.filter(i => {
+      if (mainTab === 'car') return isCar(i);
+      if (mainTab === 'beauty') return isBeauty(i);
+      return !isCar(i) && !isBeauty(i);
+    });
+    const overCount = scoped.filter(i => diffDaysFromToday(i.last, i.cycle) < 0).length;
+    const soonCount = scoped.filter(i => {
+      const d = diffDaysFromToday(i.last, i.cycle);
+      return d >= 0 && d <= 7;
+    }).length;
+
+    document.getElementById('num-all').textContent = scoped.length;
+    document.getElementById('num-over').textContent = overCount;
+    document.getElementById('num-soon').textContent = soonCount;
+
+    document.querySelectorAll('#view-items .kpi').forEach(el => {
+      el.classList.toggle('active', el.dataset.filter === activeFilter);
+    });
+    document.querySelectorAll('.tab').forEach(el => {
+      el.classList.toggle('active', el.dataset.cat === activeCat);
+    });
+
+    const filtered = scoped
+      .filter(i => mainTab !== 'life' || activeCat === '전체' || i.cat === activeCat)
+      .filter(i => {
+        const d = diffDaysFromToday(i.last, i.cycle);
+        if (activeFilter === 'over') return d < 0;
+        if (activeFilter === 'soon') return d >= 0 && d <= 7;
+        return true;
+      })
+      .sort((a, b) => diffDaysFromToday(a.last, a.cycle) - diffDaysFromToday(b.last, b.cycle));
+
+    const listEl = document.getElementById('item-list');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty">표시할 항목이 없어요.<br>오른쪽 위 <strong>추가</strong> 버튼을 눌러 담아 보세요!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+      const left = diffDaysFromToday(item.last, item.cycle);
+      const status = left < 0 ? 'over' : (left <= 7 ? 'soon' : 'ok');
+      const dLabel = left < 0 ? `${Math.abs(left)}일 지남` : (left === 0 ? '오늘 교체' : `D-${left}`);
+      const pct = Math.max(0, Math.min(100, (left / Math.max(1, item.cycle)) * 100));
+      const nextStr = formatNextDate(item.last, item.cycle);
+      const memoHtml = item.memo ? `<div class="item-memo">${esc(item.memo)}</div>` : '';
+      return `
+        <article class="card is-${status}">
+          <div class="card-top">
+            <div class="card-meta" data-edit="${item.id}">
+              <div class="item-cat">${esc(item.cat)} · ${item.cycle}일 주기</div>
+              <div class="item-name">${esc(item.name)}</div>
+              ${memoHtml}
+            </div>
+            <span class="dday-badge ${status}">${dLabel}</span>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-bar ${status}" style="width:${left < 0 ? 100 : pct}%"></div>
+          </div>
+          <div class="card-info">
+            <span>지난 ${item.last.slice(5).replace('-', '/')}</span>
+            <span>다음 ${nextStr} · ${item.count || 0}회</span>
+          </div>
+          <div class="card-actions">
+            <button class="done-btn ${status !== 'ok' ? 'urgent' : ''}" data-done="${item.id}">${CHECK_SVG}<span>교체 완료</span></button>
+            <button class="edit-btn" data-edit="${item.id}" aria-label="${esc(item.name)} 수정">${EDIT_SVG}</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-done]').forEach(btn => {
+      btn.onclick = () => {
+        persistStarterIfNeeded();
+        const it = items.find(x => x.id === btn.dataset.done);
+        if (!it) return;
+        it.last = todayStr();
+        it.count = (it.count || 0) + 1;
+        saveJSON(ITEM_PREFIX + it.id, it);
+        logs.unshift({ name: it.name, cat: it.cat, date: it.last });
+        if (logs.length > 40) logs = logs.slice(0, 40);
+        saveJSON(KEY_LOGS, logs);
+        playChime();
+        showToast(`${it.name} 교체 완료! (+${it.cycle}일)`);
+        render();
+      };
+    });
+    listEl.querySelectorAll('[data-edit]').forEach(el => {
+      el.onclick = () => openSheet(el.dataset.edit);
+    });
+  }
+
+  function renderLog() {
+    const totalCnt = items.reduce((s, i) => s + (i.count || 0), 0);
+    const ym = todayStr().slice(0, 7);
+    const monthCnt = logs.filter(l => (l.date || '').startsWith(ym)).length;
+    document.getElementById('stat-total-cnt').textContent = totalCnt;
+    document.getElementById('stat-month-cnt').textContent = monthCnt;
+    document.getElementById('stat-item-cnt').textContent = items.length;
+
+    const sorted = [...items].sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 4);
+    const maxC = Math.max(1, sorted[0] ? (sorted[0].count || 0) : 1);
+    document.getElementById('top-bars').innerHTML = sorted.length === 0
+      ? `<div style="color:var(--muted);font-size:13.5px">아직 등록된 항목이 없어요.</div>`
+      : sorted.map(i => `
+        <div class="bar-row">
+          <div class="bar-head"><span>${esc(i.name)}</span><span>${i.count || 0}회</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, ((i.count || 0) / maxC) * 100)}%"></div></div>
+        </div>
+      `).join('');
+
+    document.getElementById('recent-logs').innerHTML = logs.length === 0
+      ? `<div style="color:var(--muted);font-size:13.5px">교체 완료를 누르면 기록이 여기에 쌓여요.</div>`
+      : logs.slice(0, 12).map(l => `
+        <div class="log-row">
+          <div class="log-left">
+            <div class="log-name">${esc(l.name)}</div>
+            <div class="log-cat">${esc(l.cat)}</div>
+          </div>
+          <span class="log-date">${esc(l.date)}</span>
+        </div>
+      `).join('');
+  }
+
+  function renderPresets() {
+    const list = mainTab === 'car' ? CAR_PRESETS : (mainTab === 'beauty' ? BEAUTY_PRESETS : LIFE_PRESETS);
+    document.getElementById('preset-lbl').textContent =
+      mainTab === 'car' ? '차량 권장 주기 바로 고르기 (원탭 추가)' :
+      (mainTab === 'beauty' ? '뷰티·건강 권장 주기 바로 고르기 (원탭 추가)' : '생활 권장 주기 바로 고르기 (원탭 추가)');
+    const grid = document.getElementById('preset-grid');
+    grid.innerHTML = list.map((p, idx) => `
+      <button type="button" class="preset-btn" data-pidx="${idx}">
+        <span class="preset-name">${esc(p.name)}</span>
+        <span class="preset-days">${p.cycle}일</span>
+      </button>
+    `).join('');
+    grid.querySelectorAll('[data-pidx]').forEach(btn => {
+      btn.onclick = () => {
+        const p = list[Number(btn.dataset.pidx)];
+        persistStarterIfNeeded();
+        const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const item = { id, name: p.name, cat: p.cat, cycle: p.cycle, last: todayStr(), memo: p.memo || '', count: 1 };
+        items.push(item);
+        saveJSON(KEY_IDS, items.map(i => i.id));
+        saveJSON(ITEM_PREFIX + id, item);
+        logs.unshift({ name: p.name, cat: p.cat, date: item.last });
+        saveJSON(KEY_LOGS, logs);
+        playChime();
+        closeSheet();
+        showToast(`${p.name} (${p.cycle}일 주기) 추가 완료!`);
+        render();
+      };
+    });
+  }
+
+  const overlay = document.getElementById('sheet-overlay');
+  const fName = document.getElementById('f-name');
+  const fCat = document.getElementById('f-cat');
+  const fCycle = document.getElementById('f-cycle');
+  const fLast = document.getElementById('f-last');
+  const fMemo = document.getElementById('f-memo');
+  const delBtn = document.getElementById('btn-delete');
+  const delConfirm = document.getElementById('del-confirm');
+
+  function openSheet(id = null) {
+    editingId = id;
+    delConfirm.style.display = 'none';
+    delConfirm.classList.add('hidden');
+    if (id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById('sheet-title').textContent = '항목 수정';
+      document.getElementById('preset-section').style.display = 'none';
+      fName.value = it.name;
+      fCat.value = isCar(it) ? '차량 소모품' : it.cat;
+      fCycle.value = it.cycle;
+      fLast.value = it.last;
+      fMemo.value = it.memo || '';
+      delBtn.classList.remove('hidden');
+    } else {
+      renderPresets();
+      document.getElementById('sheet-title').textContent =
+        mainTab === 'car' ? '차량 소모품 추가' : (mainTab === 'beauty' ? '뷰티·건강 항목 추가' : '항목 추가');
+      document.getElementById('preset-section').style.display = 'block';
+      fName.value = '';
+      fCat.value = mainTab === 'car' ? '차량 소모품' : (mainTab === 'beauty' ? '뷰티·건강' : '욕실·위생');
+      fCycle.value = mainTab === 'car' ? 180 : (mainTab === 'beauty' ? 30 : 90);
+      fLast.value = todayStr();
+      fMemo.value = '';
+      delBtn.classList.add('hidden');
+    }
+    overlay.classList.remove('hidden');
+  }
+  function closeSheet() { overlay.classList.add('hidden'); editingId = null; }
+
+  document.getElementById('btn-open-add').onclick = () => openSheet(null);
+  document.getElementById('btn-close-sheet').onclick = closeSheet;
+  overlay.onclick = e => { if (e.target === overlay) closeSheet(); };
+
+  document.getElementById('btn-cycle-minus').onclick = () => {
+    fCycle.value = Math.max(1, (Number(fCycle.value) || 30) - 10);
+  };
+  document.getElementById('btn-cycle-plus').onclick = () => {
+    fCycle.value = Math.min(1095, (Number(fCycle.value) || 30) + 10);
+  };
+  document.querySelectorAll('.qday').forEach(btn => {
+    btn.onclick = () => { fCycle.value = btn.dataset.d; };
+  });
+
+  document.getElementById('btn-save').onclick = () => {
+    const name = fName.value.trim();
+    const cycle = Math.max(1, Math.min(1095, Number(fCycle.value) || 90));
+    const last = fLast.value || todayStr();
+    if (!name) { showToast('항목 이름을 입력해 주세요'); fName.focus(); return; }
+    persistStarterIfNeeded();
+    if (editingId) {
+      const it = items.find(x => x.id === editingId);
+      if (it) {
+        it.name = name; it.cat = fCat.value; it.cycle = cycle;
+        it.last = last; it.memo = fMemo.value.trim();
+        saveJSON(ITEM_PREFIX + it.id, it);
+        showToast('수정했어요!');
+      }
+    } else {
+      const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const item = { id, name, cat: fCat.value, cycle, last, memo: fMemo.value.trim(), count: 1 };
+      items.push(item);
+      saveJSON(KEY_IDS, items.map(i => i.id));
+      saveJSON(ITEM_PREFIX + id, item);
+      logs.unshift({ name, cat: fCat.value, date: last });
+      saveJSON(KEY_LOGS, logs);
+      playChime();
+      showToast(`${name} 추가 완료!`);
+    }
+    closeSheet();
+    render();
+  };
+
+  delBtn.onclick = () => { delConfirm.classList.remove('hidden'); delConfirm.style.display = 'flex'; };
+  document.getElementById('btn-del-no').onclick = () => { delConfirm.classList.add('hidden'); delConfirm.style.display = 'none'; };
+  document.getElementById('btn-del-yes').onclick = () => {
+    if (!editingId) return;
+    persistStarterIfNeeded();
+    items = items.filter(x => x.id !== editingId);
+    saveJSON(KEY_IDS, items.map(i => i.id));
+    removeKey(ITEM_PREFIX + editingId);
+    closeSheet();
+    showToast('항목을 삭제했어요');
+    render();
+  };
+
+  document.querySelectorAll('.main-tab').forEach(el => {
+    el.onclick = () => {
+      mainTab = el.dataset.tab;
+      activeFilter = 'all';
+      activeCat = '전체';
+      render();
+    };
+  });
+  document.querySelectorAll('#view-items .kpi').forEach(el => {
+    el.onclick = () => { activeFilter = el.dataset.filter; render(); };
+  });
+  document.querySelectorAll('.tab').forEach(el => {
+    el.onclick = () => { activeCat = el.dataset.cat; render(); };
+  });
+
+  initData();
+  render();
+})();
+</script>
+</body>
+</html>
