@@ -116,10 +116,10 @@
   .add-btn:hover { background: var(--primary-dark); }
   .add-btn:active { transform: scale(0.96); }
 
-  /* Primary 4-Tab Bar */
+  /* Primary 3-Tab Bar (Toss version: 생활 · 뷰티·건강 · 기록) */
   .main-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     background: #EAE4D7;
     padding: 5px;
@@ -536,15 +536,10 @@
   <nav class="main-tabs" id="main-tabs" aria-label="주요 메뉴">
     <button class="main-tab active" data-tab="life">생활 <span class="tab-dot hidden" id="badge-life">0</span></button>
     <button class="main-tab" data-tab="beauty">뷰티·건강 <span class="tab-dot hidden" id="badge-beauty">0</span></button>
-    <button class="main-tab" data-tab="car">차량 <span class="tab-dot hidden" id="badge-car">0</span></button>
     <button class="main-tab" data-tab="log">기록</button>
   </nav>
 
   <div id="view-items">
-    <div class="car-banner hidden" id="car-banner">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-      <span>날짜 기준으로 관리하고, 메모 칸에 주행거리(예: <strong>52,000km 교체</strong>)를 함께 적어 두면 편해요.</span>
-    </div>
 
     <section class="kpi-row" aria-label="상태 요약">
       <button type="button" class="kpi active" data-filter="all">
@@ -617,7 +612,7 @@
 
     <div class="field">
       <label for="f-name">항목 이름</label>
-      <input id="f-name" type="text" placeholder="예: 칫솔, 샤워기 필터, 엔진오일" maxlength="24">
+      <input id="f-name" type="text" placeholder="예: 칫솔, 샤워기 필터, 한달 렌즈" maxlength="24">
     </div>
     <div class="field">
       <label for="f-cat">분류</label>
@@ -626,7 +621,6 @@
         <option value="주방·침구">주방·침구</option>
         <option value="가전·필터">가전·필터</option>
         <option value="뷰티·건강">뷰티·건강</option>
-        <option value="차량 소모품">차량 소모품</option>
       </select>
     </div>
     <div class="field">
@@ -650,8 +644,8 @@
       <input id="f-last" type="date">
     </div>
     <div class="field">
-      <label for="f-memo">메모 (선택 · 주행거리, 규격 등)</label>
-      <input id="f-memo" type="text" placeholder="예: 52,000km 교체 / A형 필터" maxlength="40">
+      <label for="f-memo">메모 (선택 · 모델명, 규격 등)</label>
+      <input id="f-memo" type="text" placeholder="예: A형 필터 / 부드러운 미세모" maxlength="40">
     </div>
 
     <div class="sheet-actions">
@@ -698,16 +692,6 @@
     { name: '치과 스케일링', cat: '뷰티·건강', cycle: 365, memo: '연 1회 건강보험 적용' },
     { name: '건강검진', cat: '뷰티·건강', cycle: 365 }
   ];
-  const CAR_PRESETS = [
-    { name: '엔진오일', cat: '차량 소모품', cycle: 180, memo: '또는 10,000km마다' },
-    { name: '와이퍼 블레이드', cat: '차량 소모품', cycle: 180 },
-    { name: '에어컨(캐빈) 필터', cat: '차량 소모품', cycle: 180 },
-    { name: '타이어 위치교환', cat: '차량 소모품', cycle: 365, memo: '또는 10,000km마다' },
-    { name: '워셔액 보충', cat: '차량 소모품', cycle: 90 },
-    { name: '브레이크 오일', cat: '차량 소모품', cycle: 730, memo: '또는 40,000km마다' }
-  ];
-
-  const isCar = item => item.cat === '차량 소모품' || item.cat === '차량·기타';
   const isBeauty = item => item.cat === '뷰티·건강';
 
   function todayStr() {
@@ -761,9 +745,7 @@
         { id: 's4', name: '베개·이불 커버', cat: '주방·침구', cycle: 14, last: offsetDateStr(6), memo: '', count: 5 },
         { id: 's5', name: '공기청정기 필터', cat: '가전·필터', cycle: 180, last: offsetDateStr(100), memo: '거실 모델', count: 1 },
         { id: 's8', name: '한달 콘택트렌즈', cat: '뷰티·건강', cycle: 30, last: offsetDateStr(25), memo: '', count: 3 },
-        { id: 's9', name: '치과 스케일링', cat: '뷰티·건강', cycle: 365, last: offsetDateStr(362), memo: '연 1회 건강보험 적용', count: 1 },
-        { id: 's6', name: '엔진오일', cat: '차량 소모품', cycle: 180, last: offsetDateStr(130), memo: '예: 52,000km 기준', count: 1 },
-        { id: 's7', name: '와이퍼 블레이드', cat: '차량 소모품', cycle: 180, last: offsetDateStr(176), memo: '운전석 650mm', count: 1 }
+        { id: 's9', name: '치과 스케일링', cat: '뷰티·건강', cycle: 365, last: offsetDateStr(362), memo: '연 1회 건강보험 적용', count: 1 }
       ];
       logs = [
         { name: '베개·이불 커버', cat: '주방·침구', date: offsetDateStr(6) },
@@ -817,15 +799,12 @@
   }
 
   function updateTabBadges() {
-    const lifeUrg = items.filter(i => !isCar(i) && !isBeauty(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
+    const lifeUrg = items.filter(i => !isBeauty(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
     const beautyUrg = items.filter(i => isBeauty(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
-    const carUrg = items.filter(i => isCar(i) && diffDaysFromToday(i.last, i.cycle) <= 7).length;
     const bLife = document.getElementById('badge-life');
     const bBeauty = document.getElementById('badge-beauty');
-    const bCar = document.getElementById('badge-car');
     bLife.textContent = lifeUrg; bLife.classList.toggle('hidden', lifeUrg === 0);
     bBeauty.textContent = beautyUrg; bBeauty.classList.toggle('hidden', beautyUrg === 0);
-    bCar.textContent = carUrg; bCar.classList.toggle('hidden', carUrg === 0);
   }
 
   function render() {
@@ -838,13 +817,11 @@
     document.getElementById('view-log').classList.toggle('hidden', !isLog);
     if (isLog) { renderLog(); return; }
 
-    document.getElementById('car-banner').classList.toggle('hidden', mainTab !== 'car');
     document.getElementById('cat-tabs').classList.toggle('hidden', mainTab !== 'life');
 
     const scoped = items.filter(i => {
-      if (mainTab === 'car') return isCar(i);
       if (mainTab === 'beauty') return isBeauty(i);
-      return !isCar(i) && !isBeauty(i);
+      return !isBeauty(i);
     });
     const overCount = scoped.filter(i => diffDaysFromToday(i.last, i.cycle) < 0).length;
     const soonCount = scoped.filter(i => {
@@ -965,10 +942,9 @@
   }
 
   function renderPresets() {
-    const list = mainTab === 'car' ? CAR_PRESETS : (mainTab === 'beauty' ? BEAUTY_PRESETS : LIFE_PRESETS);
+    const list = mainTab === 'beauty' ? BEAUTY_PRESETS : LIFE_PRESETS;
     document.getElementById('preset-lbl').textContent =
-      mainTab === 'car' ? '차량 권장 주기 바로 고르기 (원탭 추가)' :
-      (mainTab === 'beauty' ? '뷰티·건강 권장 주기 바로 고르기 (원탭 추가)' : '생활 권장 주기 바로 고르기 (원탭 추가)');
+      mainTab === 'beauty' ? '뷰티·건강 권장 주기 바로 고르기 (원탭 추가)' : '생활 권장 주기 바로 고르기 (원탭 추가)';
     const grid = document.getElementById('preset-grid');
     grid.innerHTML = list.map((p, idx) => `
       <button type="button" class="preset-btn" data-pidx="${idx}">
@@ -1014,7 +990,7 @@
       document.getElementById('sheet-title').textContent = '항목 수정';
       document.getElementById('preset-section').style.display = 'none';
       fName.value = it.name;
-      fCat.value = isCar(it) ? '차량 소모품' : it.cat;
+      fCat.value = it.cat;
       fCycle.value = it.cycle;
       fLast.value = it.last;
       fMemo.value = it.memo || '';
@@ -1022,11 +998,11 @@
     } else {
       renderPresets();
       document.getElementById('sheet-title').textContent =
-        mainTab === 'car' ? '차량 소모품 추가' : (mainTab === 'beauty' ? '뷰티·건강 항목 추가' : '항목 추가');
+        mainTab === 'beauty' ? '뷰티·건강 항목 추가' : '항목 추가';
       document.getElementById('preset-section').style.display = 'block';
       fName.value = '';
-      fCat.value = mainTab === 'car' ? '차량 소모품' : (mainTab === 'beauty' ? '뷰티·건강' : '욕실·위생');
-      fCycle.value = mainTab === 'car' ? 180 : (mainTab === 'beauty' ? 30 : 90);
+      fCat.value = mainTab === 'beauty' ? '뷰티·건강' : '욕실·위생';
+      fCycle.value = mainTab === 'beauty' ? 30 : 90;
       fLast.value = todayStr();
       fMemo.value = '';
       delBtn.classList.add('hidden');
